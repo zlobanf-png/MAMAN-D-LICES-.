@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>maman dèlices</title>
+
+<style>
+body{margin:0;font-family:Arial;background:#f3f3f3}
+
+/* Header */
+header{
+  background:#ff4d6d;
+  color:white;
+  padding:10px;
+  display:flex;
+  justify-content:space-between;
+}
+button{cursor:pointer}
+
+/* Products */
+.products{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:10px;
+  padding:10px;
+}
+.card{
+  background:white;
+  border-radius:10px;
+  overflow:hidden;
+  text-align:center;
+}
+.card img{width:100%;height:120px;object-fit:cover}
+.card button{
+  background:#ff4d6d;color:white;border:none;padding:8px;width:100%;
+}
+
+/* Cart */
+.cart{
+  position:fixed;bottom:20px;right:20px;
+  background:black;color:white;padding:15px;border-radius:50%;
+}
+
+/* Login */
+.modal{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  background:#000000aa;display:flex;justify-content:center;align-items:center;
+}
+.box{
+  background:white;padding:20px;border-radius:10px;width:300px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <b>maman dèlices</b>
+  <button onclick="openAdmin()">⚙️</button>
+</header>
+
+<div class="products" id="products"></div>
+
+<div class="cart" onclick="checkout()">🛒</div>
+
+<!-- Login -->
+<div class="modal" id="loginBox">
+  <div class="box">
+    <h3>تسجيل / إنشاء حساب</h3>
+    <input id="email" placeholder="Email"><br><br>
+    <input id="pass" type="password" placeholder="Password"><br><br>
+    <button onclick="register()">إنشاء حساب</button>
+    <button onclick="login()">دخول</button>
+  </div>
+</div>
+
+<!-- Admin -->
+<div class="modal" id="adminBox" style="display:none;">
+  <div class="box">
+    <h3>لوحة التحكم</h3>
+    <input id="pname" placeholder="اسم المنتج"><br><br>
+    <input id="pprice" placeholder="السعر"><br><br>
+    <input id="pimg" placeholder="رابط الصورة"><br><br>
+    <button onclick="addProduct()">إضافة</button>
+  </div>
+</div>
+
+<script>
+let user = localStorage.getItem("user");
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let products = JSON.parse(localStorage.getItem("products")) || [
+  {name:"Cake",price:1200,img:"https://images.unsplash.com/photo-1605478371310-a9f1e96b4ff4"},
+  {name:"Cookies",price:500,img:"https://images.unsplash.com/photo-1589307004394-0a4f6b2a74c4"}
+];
+
+// Load
+function load(){
+  let html="";
+  products.forEach((p,i)=>{
+    html+=`
+    <div class="card">
+      <img src="${p.img}">
+      <h4>${p.name}</h4>
+      <p>${p.price} دج</p>
+      <button onclick="addToCart(${i})">أضف</button>
+    </div>`;
+  });
+  document.getElementById("products").innerHTML=html;
+
+  if(user) document.getElementById("loginBox").style.display="none";
+}
+load();
+
+// Auth
+function register(){
+  let email=document.getElementById("email").value;
+  let pass=document.getElementById("pass").value;
+  localStorage.setItem("user",email);
+  alert("تم إنشاء الحساب");
+  location.reload();
+}
+function login(){
+  let email=document.getElementById("email").value;
+  let saved=localStorage.getItem("user");
+  if(email==saved){
+    alert("مرحبا");
+    document.getElementById("loginBox").style.display="none";
+  }else{
+    alert("حساب غير موجود");
+  }
+}
+
+// Cart
+function addToCart(i){
+  cart.push(products[i]);
+  localStorage.setItem("cart",JSON.stringify(cart));
+  alert("تمت الإضافة");
+}
+
+// Checkout
+function checkout(){
+  let name=prompt("اسمك");
+  let phone=prompt("رقمك");
+  let msg="طلب:\n";
+  cart.forEach(p=>msg+=p.name+" "+p.price+" دج\n");
+
+  localStorage.setItem("orders",msg);
+
+  window.open("https://wa.me/213561447654?text="+encodeURIComponent(msg));
+}
+
+// Admin
+function openAdmin(){
+  document.getElementById("adminBox").style.display="flex";
+}
+function addProduct(){
+  let name=document.getElementById("pname").value;
+  let price=document.getElementById("pprice").value;
+  let img=document.getElementById("pimg").value;
+
+  products.push({name,price,img});
+  localStorage.setItem("products",JSON.stringify(products));
+  alert("تمت الإضافة");
+  location.reload();
+}
+</script>
+
+</body>
+</html>
